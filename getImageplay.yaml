@@ -9,23 +9,23 @@
     pc: "{{ nutanix_host }}"                  #EDIT for your environment - see vars/vars.yaml
     pc_user: "{{ nutanix_username }}"         #EDIT for your environment
     pc_password: "{{ nutanix_password }}"     #EDIT for your environment
-    new_image_name: "CentOS7.qcow2"
-    image_description: "CentOS 7 image for 3-tier (on prem NTNX + AWS) Task app"
-    image_source_uri: "http://download.nutanix.com/Calm/CentOS-7-x86_64-1908.qcow2"
-    api_uri: "{{ 'https://' + pc + ':9440/api/nutanix/v3/images' }}"
+    new_image_name: "Rocky9.ansible.qcow2"
+    image_description: "Rocky 9 image for 3-tier (on prem NTNX + AWS) Task app"
+    image_source_uri: "https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
+    api_uri: "{{ 'https://' + pc + ':9440/api/vmm/v4.3/content/images' }}"
   tasks:
-  - name: Get a list (json) of all the images known to the Prism Central
+  - name: Get a list of images known to Prism Central
     local_action:
       module: uri
-      url: "{{ api_uri + '/list' }}"
-      method: POST
+      url: "{{ api_uri }}"
+      method: GET
       url_username: "{{ pc_user }}"
       url_password: "{{ pc_password }}"
       validate_certs: no
       return_content: yes
       status_code: 200
-      body_format: json
-      body: "{}"
+      headers:
+        NTNX-Request-Id: "{{ lookup('ansible.builtin.pipe', 'python3 -c \"import uuid; print(uuid.uuid4())\"') }}"
       force_basic_auth: yes
     check_mode: false
     register: result
@@ -46,20 +46,16 @@
       return_content: yes
       status_code: 202
       body_format: json
-      body: |
-            {
-              "spec":{
-                  "name":"{{ new_image_name }}",
-                  "resources":{
-                    "image_type":"DISK_IMAGE",
-                    "source_uri":"{{ image_source_uri }}"
-                  },
-                  "description":"{{ image_description }}"
-              },
-              "metadata":{
-                  "kind":"image"
-              }
-            }
+      headers:
+        NTNX-Request-Id: "{{ lookup('ansible.builtin.pipe', 'python3 -c \"import uuid; print(uuid.uuid4())\"') }}"
+      body:
+        name: "{{ new_image_name }}"
+        description: "{{ image_description }}"
+        type: DISK_IMAGE
+        source:
+          "$objectType": vmm.v4.content.UrlSource
+          url: "{{ image_source_uri }}"
+          shouldAllowInsecureUrl: false
       force_basic_auth: yes
     check_mode: false
     register: result
