@@ -1,0 +1,144 @@
+---
+- name: Destroy AWS VPC resources created by setupVpc.yaml
+  hosts: localhost
+  gather_facts: false
+  vars_files:
+    - varsaws/varsaws.yaml
+  collections:
+    - amazon.aws
+  tasks:
+    - name: Confirm AWS resource destruction
+      ansible.builtin.pause:
+        prompt: 'Are you sure you want to do this? You will need to enter "Destroy" to continue'
+        echo: true
+      register: destroy_confirmation
+
+    - name: Require exact confirmation before making changes
+      ansible.builtin.assert:
+        that:
+          - destroy_confirmation.user_input == 'Destroy'
+        fail_msg: "Confirmation did not match 'Destroy'; no resources were changed."
+
+    - name: Find the VPC created by setupVpc.yaml
+      amazon.aws.ec2_vpc_net_info:
+        region: "{{ vpc_region }}"
+        filters:
+          "tag:Name": "{{ vpc_name }}"
+          cidr: "{{ vpc_cidr }}"
+      register: matching_vpcs
+
+    - name: Refuse to continue if more than one matching VPC exists
+      ansible.builtin.assert:
+        that:
+          - matching_vpcs.vpcs | length <= 1
+        fail_msg: >-
+          Found multiple VPCs matching name {{ vpc_name }} and CIDR {{ vpc_cidr }}
+          in {{ vpc_region }}. No resources were changed.
+
+    - name: Record the matching VPC ID
+      ansible.builtin.set_fact:
+        target_vpc_id: "{{ matching_vpcs.vpcs[0].vpc_id }}"
+      when: matching_vpcs.vpcs | length == 1
+
+    - name: Report when the configured VPC does not exist
+      ansible.builtin.debug:
+        msg: "No matching VPC found; no resources were changed."
+      when: target_vpc_id is not defined
+
+    - name: Remove resources from the matching VPC
+      when: target_vpc_id is defined
+      block:
+        - name: Find EC2 instances that must be removed separately
+          amazon.aws.ec2_instance_info:
+            region: "{{ vpc_region }}"
+            filters:
+              vpc-id: "{{ target_vpc_id }}"
+              instance-state-name:
+                - pending
+                - running
+                - stopping
+                - stopped
+                - shutting-down
+          register: vpc_instances
+
+        - name: Stop if EC2 instances are still using the VPC
+          ansible.builtin.assert:
+            that:
+              - vpc_instances.instances | length == 0
+            fail_msg: >-
+              EC2 instances still exist in {{ target_vpc_id }}. This playbook does not
+              terminate instances created by ntnxawsplay.yaml. Terminate those instances
+              first, then rerun this playbook. No VPC resources were changed.
+
+        - name: Find the route table created by setupVpc.yaml
+          amazon.aws.ec2_vpc_route_table_info:
+            region: "{{ vpc_region }}"
+            filters:
+              vpc-id: "{{ target_vpc_id }}"
+              "tag:Name": "{{ rt_name }}"
+          register: matching_route_tables
+
+        - name: Refuse to continue if multiple matching route tables exist
+          ansible.builtin.assert:
+            that:
+              - matching_route_tables.route_tables | length <= 1
+            fail_msg: >-
+              Found multiple route tables named {{ rt_name }} in {{ target_vpc_id }}.
+              No VPC resources were changed.
+
+        - name: Disassociate subnets and gateway, then delete the custom route table
+          amazon.aws.ec2_vpc_route_table:
+            region: "{{ vpc_region }}"
+            vpc_id: "{{ target_vpc_id }}"
+            route_table_id: "{{ item.route_table_id }}"
+            lookup: id
+            state: absent
+          loop: "{{ matching_route_tables.route_tables }}"
+          loop_control:
+            label: "{{ item.route_table_id }}"
+
+        - name: Detach and delete the VPC internet gateway
+          amazon.aws.ec2_vpc_igw:
+            region: "{{ vpc_region }}"
+            vpc_id: "{{ target_vpc_id }}"
+            state: absent
+
+        - name: Delete the VPC subnets
+          amazon.aws.ec2_vpc_subnet:
+            region: "{{ vpc_region }}"
+            vpc_id: "{{ target_vpc_id }}"
+            cidr: "{{ item }}"
+            state: absent
+          loop:
+            - "{{ sna_cidr }}"
+            - "{{ snb_cidr }}"
+
+        - name: Delete the VPC security group
+          amazon.aws.ec2_group:
+            region: "{{ vpc_region }}"
+            vpc_id: "{{ target_vpc_id }}"
+            name: "{{ sg_name }}"
+            state: absent
+
+        - name: Delete the EC2 key pair
+          amazon.aws.ec2_key:
+            region: "{{ vpc_region }}"
+            name: "{{ kp_name }}"
+            state: absent
+
+        - name: Delete the VPC last
+          amazon.aws.ec2_vpc_net:
+            region: "{{ vpc_region }}"
+            vpc_id: "{{ target_vpc_id }}"
+            state: absent
+
+        - name: Remove the generated local EC2 private key
+          ansible.builtin.file:
+            path: "{{ key_dir }}/{{ kp_name }}.pem"
+            state: absent
+
+        - name: Remove the generated VPC variables from vars.yaml
+          ansible.builtin.blockinfile:
+            path: vars/vars.yaml
+            marker: "# {mark} ANSIBLE MANAGED BLOCK"
+            state: absent
