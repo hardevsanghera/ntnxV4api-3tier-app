@@ -1,12 +1,19 @@
 #Setup an AWS VPC for the application, the ntnxawsplay.yaml playbook will deploy into this VPC.
+#AWS Notes/Test Commands
+# $ aws configure --profile ntnx-vpc # prompts for key, key id
+# $ AWS_PROFILE=ntnx-vpc ansible-playbook setupVpc.yaml
+# $ aws configure list --profile ntnx-vpc
+# $ AWS_PROFILE=ntnx-vpc aws sts get-caller-identity
 #hardev@nutanix.com Sep'22
 - name: Setup AWS VPC - primary use deployment target for 3-tier Laravel Tasks Application
   hosts: localhost
   gather_facts: False
   vars_files:
     - varsaws/varsaws.yaml
+  collections:
+    - amazon.aws
   tasks:
-  - name: Ceate VPC
+  - name: Create VPC
     ec2_vpc_net:
       name: "{{ vpc_name }}"
       cidr_block: "{{ vpc_cidr }}"
