@@ -1,0 +1,44 @@
+#Edit variables (commented EDIT) to work with your Nutanix Prism Central and AWS account
+#My setup includes the aws key/secret in the default credential stanza of my home directory ~/.aws/credentials
+#which is standard as my ansible controler runs on the same ubuntu 20.04.1 VM.
+#see https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html
+#I do not use ansible vault or best practices around passwords.
+#hardev@nutanix.com Aug'22
+nutanix_host: "10.38.240.7"                #EDIT for your environment - Prism Central IP
+nutanix_username: "admin"                  #EDIT for your environment - Prism Central userid
+nutanix_password: "nx2Tech246!"               #EDIT for your environment - Prism Central password
+aws_region: "us-west-2"                    #EDIT for your environment #ec2 instance parameter
+aws_instance_type: "t2.medium"              #EDIT for your environment #ec2 instance parameter
+#aws_image_ssm_parameter: "/aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64"
+aws_image_ssm_parameter: "/aws/service/marketplace/prod-xyoviokzipekw/latest" #*** You will need to subscribe to the image in the AWS marketplace for this to work, it's free but you will have to subscribe ***
+vm_user: "rocky"                        #EDIT for your environment #ec2 login: the user to ssh to your ec2 instances
+mysql_user: "homestead"                           #EDIT for your environment #ec2 login: the user to ssh to your ec2 instances
+mysql_password: "mySQL.abcd0"               #EDIT for your environment #ntnx login: password for your MySQL database, also used for the centos user
+mysql_dbname: "homestead"                      #EDIT for your environment #ntnx: Name of the MySQL database
+cluster_name: "PHX-POC240"              #EDIT for your environment #ntnx: Your Nutanix cluster as registerd with Prism Central
+subnet_name: "primary-PHX-POC240"                     #EDIT for your environment #ntnx: Network to deploy the database Vm to, on your Nutanix cluster 
+                                           #This subnet HAS to be managed, ie. have a pool of IPs.
+
+#email: "name@inc.com"                     #EDIT optional: add the email address to send completion "Application Deployed Sucessfully" message  eg. "user@deemmoo.org"      
+                                           #You must setup the email server or connection to it - I don't do it.  The playbook uses a local "mail" command
+                                           #Comment out the entire line set to skip sending an email, ie. #email: "name@inc.com"
+script_path: "cloud-init.sh"               #ntnx: script used by cloud-init provisioning to customize VM
+cinit_script_path: "user_data.sh"          #ec2:  script used by ec2 provisioning to customize VM
+image_name: "Rocky9.ansible.qcow2"                #ntnx: Image used to deploy database server - see comments at start to get it
+centos_vm_user: "rocky"                   #ntnx: sudo enabled userid for the database server
+centos_vm_pw: "Nutanix/4u"                 #ntnx: password for the centos user on the dtabase server
+rocky_password_hash: '$6$rounds=656000$3g7Z0k1r$5q8J4Q9z1F2G3H4I5J6K7L8M9N0O1P2Q3R4S5T6U7V8W9X0Y1Z2A3B4C5D6E7F8G9H'  #ntnx: hashed password for the rocky user on the database server
+centos_key_file: "dbserverkey"             #ntnx: Private key file for dbserver ssh access
+dbserverPUB_key_file: "dbserverkey.pub"    #ntnx: ssh public key for centos user access
+
+#WARNING: dbserverkey and dbserverkey.pub rsa keys will be "force" overwritten in the playbook directory
+#Variable setup by steupVPC.yaml playbook will be appended after here in a #ANSIBLE_MANAGED_BLOCK, example follows
+#If you dont wish these playbooks to deploy your VPC then you will need to edit these variables to refect your VPC in order for the
+#main deployment playbook ntnxawsplay.yaml to work:
+
+
+# BEGIN ANSIBLE MANAGED BLOCK
+aws_subnet: "subnet-0f979c9cf4c2fbac1"
+aws_security_group: "sg-0b9fef3251a22bd74"
+aws_key_file: "NTNXkp"
+# END ANSIBLE MANAGED BLOCK
