@@ -22,6 +22,11 @@ echo webadmin:"{{ mysql_password }}" | chpasswd
 #allow sudo sans password
 echo "webadmin ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/webadmin
 
-#fix ssh logins
-sed -i 's/PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config
+# Enable password authentication for the reverse SSH tunnel. Rocky 9 can load
+# cloud-init SSH settings from a drop-in before the main sshd_config settings.
+mkdir -p /etc/ssh/sshd_config.d
+cat > /etc/ssh/sshd_config.d/00-webadmin-password-auth.conf <<'SSH'
+PasswordAuthentication yes
+SSH
+sshd -t
 systemctl restart sshd

@@ -1,7 +1,9 @@
 #cloud-config
-ssh_pwauth: True
+ssh_pwauth: true
 users:
-  - name: centos
+  - name: rocky
     sudo: ['ALL=(ALL) NOPASSWD:ALL']
-    ssh-authorized-keys:
-{{ '    - ' + lookup('file', 'dbserverkey.pub') }}
+    lock_passwd: false
+    passwd: "{{ rocky_password_hash }}"
+    ssh_authorized_keys:
+      - {{ lookup('file', 'dbserverkey.pub') | trim | to_json }}

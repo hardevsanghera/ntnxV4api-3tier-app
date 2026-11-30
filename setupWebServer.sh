@@ -1,99 +1,187 @@
 #!/bin/bash
-#Install / configure nginx webserver for a 3-tier app.
-#Original scripts from Nutanix CALM early version used, modified for ansible deployment and use of ssh tunnel
-#Target is an aws ec2 instance
-#$1 is the mysql database password
-#hardev@nutanix.com Aug'22
-set -ex
+set -e
+set -x
 
-#Target is an ec2 instance
-sudo yum update -y
-sudo amazon-linux-extras install epel -y
-sudo yum clean metadata
+APP_DIR="/var/www/laravel"
+REPO_URL="https://github.com/hardevsanghera/new_laravel_tasks.git"
+COMPOSER_BIN="/usr/local/bin/composer"
 
+sudo dnf clean all
+sudo dnf upgrade -y
 sudo setenforce 0 || true
-sudo sed -i 's/enforcing/disabled/g' /etc/selinux/config /etc/selinux/config
+sudo sed -i 's/enforcing/disabled/g' /etc/selinux/config
+
 sudo systemctl stop firewalld || true
 sudo systemctl disable firewalld || true
 
-#Get the basic task application, uses the laravel framework
-#Need "older" versions of the packages - good enough for demo purposes
-sudo rpm -Uvh https://mirror.webtatic.com/yum/el7/webtatic-release.rpm
-sudo yum install -y nginx php56w-fpm php56w-cli php56w-mcrypt php56w-mysql php56w-mbstring php56w-dom git unzip
+#Setup epel
+sudo dnf install -y epel-release
+sudo dnf install -y dnf-plugins-core
+sudo dnf config-manager --set-enabled crb
 
-sudo mkdir -p /var/www/laravel
-#Laravel cobfig follows
-echo "server {
- listen 80 default_server;
- listen [::]:80 default_server ipv6only=on;
-root /var/www/laravel/public/;
- index index.php index.html index.htm;
-location / {
- try_files \$uri \$uri/ /index.php?\$query_string;
- }
- # pass the PHP scripts to FastCGI server listening on /var/run/php5-fpm.sock
- location ~ \.php$ {
- try_files \$uri /index.php =404;
- fastcgi_split_path_info ^(.+\.php)(/.+)\$;
- fastcgi_pass 127.0.0.1:9000;
- fastcgi_index index.php;
- fastcgi_param SCRIPT_FILENAME \$document_root\$fastcgi_script_name;
- include fastcgi_params;
- }
-}" | sudo tee /etc/nginx/conf.d/laravel.conf
-sudo sed -i 's/80 default_server/80/g' /etc/nginx/nginx.conf
-if `grep "cgi.fix_pathinfo" /etc/php.ini` ; then
- sudo sed -i 's/cgi.fix_pathinfo=1/cgi.fix_pathinfo=0/' /etc/php.ini
+# Enable the PHP 7.4 Remi stream for Rocky 9
+sudo dnf install -y \
+  https://rpms.remirepo.net/enterprise/remi-release-9.rpm
+
+sudo dnf module reset php -y
+sudo dnf module enable php:remi-7.4 -y
+
+# Switch an existing PHP installation from PHP 8 to PHP 7.4
+if rpm -q php >/dev/null 2>&1; then
+    sudo dnf module switch-to php:remi-7.4 -y
+fi
+
+# Install required packages
+sudo dnf install -y \
+  nginx \
+  php \
+  php-cli \
+  php-fpm \
+  php-mysqlnd \
+  php-mbstring \
+  php-xml \
+  git \
+  curl \
+  unzip
+
+sudo mkdir -p /var/www
+
+# Remove incomplete previous deployment
+if [ -e "$APP_DIR" ] && [ ! -d "$APP_DIR/.git" ]; then
+    sudo rm -rf -- "$APP_DIR"
+fi
+
+# Clone or update the application
+if [ -d "$APP_DIR/.git" ]; then
+    sudo chown -R rocky:nginx "$APP_DIR"
+    sudo -u rocky -H git -C "$APP_DIR" pull --ff-only
 else
- sudo sed -i 's/;cgi.fix_pathinfo=1/cgi.fix_pathinfo=0/' /etc/php.ini
+    sudo git clone "$REPO_URL" "$APP_DIR"
+    sudo chown -R rocky:nginx "$APP_DIR"
 fi
 
-sudo systemctl enable php-fpm
-sudo systemctl enable nginx
-sudo systemctl restart php-fpm
-sudo systemctl restart nginx
-
-if [ ! -e /usr/local/bin/composer ]
-then
- curl -sS https://getcomposer.org/installer | php
- sudo mv composer.phar /usr/local/bin/composer
- sudo chmod +x /usr/local/bin/composer
+DB_CONFIG="$APP_DIR/config/database.php"
+mysql_config=$(sed -n "/'mysql' => \[/,/^[[:space:]]*],/p" "$DB_CONFIG")
+if [ -z "$mysql_config" ]; then
+    echo "MySQL connection configuration not found in $DB_CONFIG" >&2
+    exit 1
 fi
 
-sudo git clone https://github.com/ideadevice/quickstart-basic.git /var/www/laravel
-sudo sed -i 's/DB_HOST=.*/DB_HOST=127.0.0.1/' /var/www/laravel/.env
-echo 'DB_PORT=5555' | sudo tee -a /var/www/laravel/.env
-sudo su - -c "cd /var/www/laravel; composer install"
+if ! printf '%s\n' "$mysql_config" | grep -q "'port'[[:space:]]*=>"; then
+    sudo sed -i "
+    /'mysql' => \[/,/^[[:space:]]*],/ {
+        /'host'[[:space:]]*=>/a\\
+            'port' => env('DB_PORT', '3306'),
+    }" "$DB_CONFIG"
+fi
 
-#change localhost to 127.0.0.1
-sudo sed -i 's/localhost/127\.0\.0\.1/' /var/www/laravel/config/database.php
+sudo mkdir -p "$APP_DIR/public"
 
-#change defaults to homestead - will do two occurences with the first sed
-sudo sed -i 's/forge/homestead/' /var/www/laravel/config/database.php
+# Install Composer
+if [ ! -x "$COMPOSER_BIN" ]; then
+    curl -fsSL https://getcomposer.org/installer | php
+    sudo install -o root -g root -m 0755 composer.phar "$COMPOSER_BIN"
+    rm -f composer.phar
+fi
 
-#Add the password and the port
-#port and password - change ecveryref - probs overkill as the .env file wins!
-sudo sed -i "s/'DB_PASSWORD'\, '')\,/'DB_PASSWORD'\, '$1')\, 'port' \=\> env('DB_PORT'\, '5555')\,/"  /var/www/laravel/config/database.php
-sudo sed -i "s/secret/$1/"  /var/www/laravel/.env
+#Fix for no .env (as would be the case for a fresh clone from the "new' repo
+if [ ! -f "$APP_DIR/.env" ]; then
+    sudo -u rocky -H cp "$APP_DIR/.env.example" "$APP_DIR/.env"
+fi
 
-#Is the ssh tunnel listening on port 5555?
-#Wait until the ssh tunnel (and therefore the link to the backend mysql dtabase) is up
-#This webserver will talk to port 3306 on the mysql server and get there by using port 5555 on itself - simples!
-tunupandrunning="DOWN"
-while [[ $tunupandrunning == "DOWN" ]]
- do
-   echo "==Tunnel is DOWN"
-   sleep 10
-   (netstat -tunl | grep '127.0.0.1:5555') && tunupandrunning="UP"
- done
- echo "====Tunnel is UP"
+sudo sed -i \
+  's|^DB_HOST=.*|DB_HOST=127.0.0.1|' \
+  "$APP_DIR/.env"
+echo 'DB_PORT=5555' | sudo tee -a "$APP_DIR/.env"
 
-#Migrate database only if this is the first webserver
-#In laravel migrate means setup the database tables in this case
+#sudo sed -i 's/DB_HOST=.*/DB_HOST=127.0.0.1/' /var/www/laravel/.env
+#echo 'DB_PORT=5555' | sudo tee -a /var/www/laravel/.env
+
+if ! grep -q '^DB_PASSWORD=' "$APP_DIR/.env"; then
+    echo "DB_PASSWORD is missing from $APP_DIR/.env" >&2
+    exit 1
+fi
+
+set +x
+escaped_password=$(printf '%s' "$1" | sed 's/[\\&|]/\\&/g')
+sudo sed -i \
+  "s|^DB_PASSWORD=.*$|DB_PASSWORD=$escaped_password|" \
+  "$APP_DIR/.env"
+set -x
+
+
+
+# Install legacy Laravel dependencies using PHP 7.4
+sudo -u rocky -H "$COMPOSER_BIN" \
+    --working-dir="$APP_DIR" install \
+    --no-dev \
+    --no-interaction \
+    --prefer-dist \
+    --optimize-autoloader
+
 if [ $2 == "0" ]; then
- sudo su - -c "cd /var/www/laravel; php artisan migrate"
+    echo "Waiting for the database tunnel at 127.0.0.1:5555"
+    tunnel_ready=false
+    for attempt in {1..60}; do
+        if timeout 2 bash -c 'exec 3<>/dev/tcp/127.0.0.1/5555' 2>/dev/null; then
+            tunnel_ready=true
+            break
+        fi
+        sleep 5
+    done
+
+    if [ "$tunnel_ready" != true ]; then
+        echo "Database tunnel did not become available at 127.0.0.1:5555 within 5 minutes" >&2
+        exit 1
+    fi
+
+    sudo -u rocky -H php "$APP_DIR/artisan" migrate --force
 fi
 
-sudo chown -R nginx:nginx /var/www/laravel
-sudo chmod -R 777 /var/www/laravel/
+# Configure PHP-FPM to run as nginx
+sudo sed -i \
+  -e 's/^user = .*/user = nginx/' \
+  -e 's/^group = .*/group = nginx/' \
+  /etc/php-fpm.d/www.conf
+
+sudo rm -f /etc/nginx/conf.d/default.conf
+
+sudo tee /etc/nginx/conf.d/laravel.conf >/dev/null <<'NGINX'
+server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    root /var/www/laravel/public;
+    index index.php index.html;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        try_files $uri =404;
+
+        include /etc/nginx/fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass unix:/run/php-fpm/www.sock;
+        fastcgi_index index.php;
+    }
+}
+NGINX
+
+# Preserve Rocky ownership for Git and Composer
+sudo chown -R rocky:nginx "$APP_DIR"
+
+sudo find "$APP_DIR" -type d -exec chmod 755 {} \;
+sudo find "$APP_DIR" -type f -exec chmod 644 {} \;
+
+sudo chmod -R 775 \
+  "$APP_DIR/storage" \
+  "$APP_DIR/bootstrap/cache" 2>/dev/null || true
+
+sudo systemctl enable --now php-fpm
+sudo nginx -t
+sudo systemctl enable --now nginx
 sudo systemctl restart nginx
+
+set +x

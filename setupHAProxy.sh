@@ -1,15 +1,10 @@
 #!/bin/bash
-#Install / configure HAProxy (load balancer) for a 3-tier app.
-#Original scripts from Nutanix CALM early ersion sued, modified for ansible deployment.
-#Target is an aws ec2 instance
-#$1 is the IP of the targeted webserver(s)
-#hardev@nutanix.com Auh'22
+set -ex
 
-#set -ex
-
-sudo yum update -y
+sudo dnf clean all
+sudo dnf upgrade -y
 sudo yum install -y haproxy
-sudo setenforce 0 ||
+sudo setenforce 0
 sudo sed -i 's/enforcing/disabled/g' /etc/selinux/config /etc/selinux/config
 sudo systemctl stop firewalld || true
 sudo systemctl disable firewalld || true
