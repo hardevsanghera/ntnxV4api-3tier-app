@@ -7,3 +7,9 @@ users:
     passwd: "{{ rocky_password_hash }}"
     ssh_authorized_keys:
       - {{ lookup('file', 'dbserverkey.pub') | trim | to_json }}
+  - name: rockyadmin
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    lock_passwd: false
+    passwd: "{{ rocky_password_hash }}"
+    ssh_authorized_keys:
+      - {{ lookup('file', 'dbserverkey.pub') | trim | to_json }}
