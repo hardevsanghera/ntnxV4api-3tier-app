@@ -138,7 +138,7 @@
       become: true
 
     - name: (11 of 24) Install/setup MySQL on the newly deployed VM
-      ansible.builtin.script: "./setupMysql.sh {{ mysql_password }}"
+      ansible.builtin.script: "./setupMysql.sh {{ mysql_password | quote }} {{ mysql_user | quote }} {{ mysql_dbname | quote }}"
       delegate_to: "{{ mysqlvmip }}"
 
     - name: (12 of 24) Three Tier VMs - Provision EC2 instances with a public IP address
