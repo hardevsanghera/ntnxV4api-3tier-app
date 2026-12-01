@@ -56,6 +56,7 @@ On average complete deployment (not including the image upload) for the main ntn
           <li>AWS EC2 key pair</li>
           <li>Nutanix AHV database server VM</li>
      </ol>
+<p>The playbook destroyVpc-DO-NOT-USE.yaml is provided to tear down the VPC created by playbook setupVpc.yaml.  Really, DO NOT USE it unless you understand exactly what it does, it does very little validation/chacking before deleting things in AWS, in any case your will have to manually stop then delete the AWS instances.
 <h2>Versions</h2>
 <p>Tested and working with:
 <ul>
