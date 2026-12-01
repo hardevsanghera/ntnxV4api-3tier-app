@@ -116,11 +116,17 @@
       dest: "{{ key_dir }}/{{ kp_name }}.pem"
     when: keypair.changed == true
 
+  - name: Check whether the private key exists locally
+    ansible.builtin.stat:
+      path: "{{ key_dir }}/{{ kp_name }}.pem"
+    register: private_key_file
+
   - name: Change file mode of private key
     ansible.builtin.file:
       path: "{{ key_dir }}/{{ kp_name }}.pem"
       mode: '0400'
     delegate_to: 127.0.0.1
+    when: private_key_file.stat.exists
 
   - name: Set variables in main vars file for application deployment to the newly created VPC
     ansible.builtin.blockinfile:
