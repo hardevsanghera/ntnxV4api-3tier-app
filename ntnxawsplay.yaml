@@ -250,7 +250,7 @@
       debug:
         msg:  "{{ final_msg }}"
 
-    - mail: 
+    - community.general.mail:
         from: "no-reply@deemoo.org"
         to: "{{ email }}"
         subject: "Nutanix+Ansible - Tasks Application has deployed"
