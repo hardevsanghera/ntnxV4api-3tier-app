@@ -24,7 +24,7 @@
      <li>edit vars/vars.yaml to reflect your Prism Central PC and Nutanix Cluster - just the variables marked EDIT</li>
      <li>Optional: edit varsaws/varsaws.yaml to reflect your target AWS VPC - used by setupVpc.yaml playbook which sets up an AWS VPC to deploy into</li>
      <li>$ ansible-playbook getImageplay.yaml - Or you can use the PC UI to upload the image as Rocky9.ansible.qcow2 from the URI above.</li>
-     <li>$ aws configure --profile ntnx-vpc</li>
+     <li>$ aws configure --profile ntnx-vpc # Emter your "AWS Access Key ID" and "AWS Secret Access Key"</li>
      <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook ntnxawsplay.yaml - deploy the 3-tier Laravel Tasks application into your AWS VPC and Nutanix Cluster</li>
 </ol>
 <p>The last task to be run will print out the public IP addresses of the loadbalancer (HAProxy) and the two webservers.  In addition  if an email address is entered and enabled in vars/vars.yaml a completion email is sent out [You must setup the email server to use - I don't deploy one.  In my setup I used Postfix on Ubuntu and Google SNMP servers].  Point your browser to the IP address of the loadbalancer and you will be routed through to the Task Manager webapp.</p>
