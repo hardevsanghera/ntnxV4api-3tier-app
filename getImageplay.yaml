@@ -1,6 +1,6 @@
 ---
-#playbook to fetch CentOS7 image (for Nutanix AHV) to use with the 3-tier Task application
-#hardev@nutanix.com Aug'22
+#playbook to fetch Rocky image (for Nutanix AHV) to use with the 3-tier Task application
+#hardev@nutanix.com Nov '26'
 - hosts: localhost
   gather_facts: false 
   vars_files:
@@ -10,7 +10,7 @@
     pc_user: "{{ nutanix_username }}"         #EDIT for your environment
     pc_password: "{{ nutanix_password }}"     #EDIT for your environment
     new_image_name: "Rocky9.ansible.qcow2"
-    image_description: "Rocky 9 image for 3-tier (on prem NTNX + AWS) Task app"
+    image_description: "Rocky 9 image for 3-tier (on prem NTNX + AWS) Task app https://github.com/hardevsanghera/ntnxV4api-3tier-app.git"
     image_source_uri: "https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2"
     api_uri: "{{ 'https://' + pc + ':9440/api/vmm/v4.3/content/images' }}"
   tasks:
