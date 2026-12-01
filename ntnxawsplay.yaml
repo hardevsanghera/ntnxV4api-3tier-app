@@ -59,7 +59,7 @@
     
     - name: (2 of 24) generate SSH key for accessing the database server as user centos
       openssh_keypair:
-        path: "./{{ centos_key_file }}"
+        path: "./{{ rocky_key_file }}"
         type: rsa
         size: 4096
         state: present
@@ -67,7 +67,7 @@
 
     - name: (3 of 24) set variable with public key
       set_fact: 
-         centos_pub_key: "{{ item }}"
+         rocky_pub_key: "{{ item }}"
       with_file: "{{ dbserverPUB_key_file }}"
 
     - name: (4 of 24) template the password for webadmin user into user_data.sh
@@ -124,17 +124,17 @@
       add_host:
         hostname: "{{ mysqlvmip }}"
         groups: threetiervms
-        ansible_ssh_user: "{{ centos_vm_user }}"
-        ansible_ssh_private_key_file: "{{ centos_key_file }}"
+        ansible_ssh_user: "{{ rocky_vm_user }}"
+        ansible_ssh_private_key_file: "{{ rocky_key_file }}"
 
     - pause: #Work around for timing issues.
         seconds: 120
 
     - name: (10 of 24) Change password for user centos on dbserver
       ansible.builtin.user:
-         name: "{{ centos_vm_user }}"
+         name: "{{ rocky_vm_user }}"
          state: present
-         password: "{{ centos_vm_pw | password_hash('sha512') }}"
+         password: "{{ rocky_vm_pw | password_hash('sha512') }}"
       delegate_to: "{{ mysqlvmip }}"
       become: true
 

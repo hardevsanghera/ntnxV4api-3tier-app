@@ -6,7 +6,7 @@ set -e
 #Target is an aws ec2 instance
 #$1 is the webadmin password
 #$2 is the IP of the targeted webserver
-#hardev@nutanix.com Aug'22
+#hardev@nutanix.com Nov '26
 
 sudo yum install -y sshpass
 

@@ -1,4 +1,10 @@
 ---
+# DO NOT USE THIS PLAYBOOK UNLESS YOU ARE SURE YOU WANT TO DESTROY THE AWS VPC 
+# RESOURCES CREATED BY setupVpc.yaml
+# This playbook does VERY LIMITED CHECKING BEFORE DELETEING ANYTHING ** BEWARE **
+# Probabaly best to do the destroy manually if you are not sure what you are doing
+# In any case you will have to set ststus of the EC2 instances to terminated (stopped/shutdown) 
+# and then to terminated (delete) before running this playbook
 - name: Destroy AWS VPC resources created by setupVpc.yaml
   hosts: localhost
   gather_facts: false

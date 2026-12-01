@@ -4,7 +4,7 @@
 # $ AWS_PROFILE=ntnx-vpc ansible-playbook setupVpc.yaml
 # $ aws configure list --profile ntnx-vpc
 # $ AWS_PROFILE=ntnx-vpc aws sts get-caller-identity
-#hardev@nutanix.com Sep'22
+#hardev@nutanix.com Nov '26
 - name: Setup AWS VPC - primary use deployment target for 3-tier Laravel Tasks Application
   hosts: localhost
   gather_facts: False

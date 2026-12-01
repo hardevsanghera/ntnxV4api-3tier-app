@@ -1,38 +1,32 @@
 #Edit variables (commented EDIT) to work with your Nutanix Prism Central and AWS account
-#My setup includes the aws key/secret in the default credential stanza of my home directory ~/.aws/credentials
-#which is standard as my ansible controler runs on the same ubuntu 20.04.1 VM.
-#see https://docs.aws.amazon.com/cli/latest/userguide/cli-configure-quickstart.html
 #I do not use ansible vault or best practices around passwords.
 #hardev@nutanix.com Nov '26'
-nutanix_host: "10.10.10.10"                #EDIT for your environment - Prism Central IP
-nutanix_username: "admin"                  #EDIT for your environment - Prism Central userid
-nutanix_password: "password"               #EDIT for your environment - Prism Central password
-aws_region: "us-west-2"                    #EDIT for your environment #ec2 instance parameter
-aws_instance_type: "t2.medium"              #EDIT for your environment #ec2 instance parameter
+nutanix_host: "10.10.10.10"                # EDIT Prism Central IP
+nutanix_username: "admin"                  # EDIT Prism Central userid
+nutanix_password: "password"               # EDIT Prism Central password
+aws_region: "us-west-2"                    # EDIT ec2 instance parameter
+aws_instance_type: "t2.medium"             # EDIT ec2 instance parameter
 aws_image_ssm_parameter: "/aws/service/marketplace/prod-xyoviokzipekw/latest" #*** You will need to subscribe to the image in the AWS marketplace for this to work, it's free but you will have to subscribe ***
-vm_user: "rocky"                        #EDIT for your environment #ec2 login: the user to ssh to your ec2 instances
-mysql_password: "mySQLabcd0"               #EDIT for your environment #ntnx login: password for your MySQL database, also used for the centos user
-mysql_user: "homestead"               #EDIT for your environment #ntnx login: password for your MySQL database, also used for the centos user
-mysql_dbname: "homestead"  
-rocky_password_hash: '$6$...'  #ntnx: hashed password for the rocky user on the database server
-
-cluster_name: "myNTNXcluster"              #EDIT for your environment #ntnx: Your Nutanix cluster as registerd with Prism Central
-subnet_name: "Primary"                     #EDIT for your environment #ntnx: Network to deploy the database Vm to, on your Nutanix cluster 
-                                           #This subnet HAS to be managed, ie. have a pool of IPs.
-
-#email: "name@inc.com"                     #EDIT optional: add the email address to send completion "Application Deployed Sucessfully" message  eg. "user@deemmoo.org"      
-                                           #You must setup the email server or connection to it - I don't do it.  The playbook uses a local "mail" command
-                                           #Comment out the entire line set to skip sending an email, ie. #email: "name@inc.com"
-script_path: "cloud-init.sh"               #ntnx: script used by cloud-init provisioning to customize VM
-cinit_script_path: "user_data.sh"          #ec2:  script used by ec2 provisioning to customize VM
-image_name: "Rocky9.ansible.qcow2"                #ntnx: Image used to deploy database server - see comments at start to get it
-centos_vm_user: "rocky"                   #ntnx: sudo enabled userid for the database server
-centos_vm_pw: "Nutanix/4u"                 #ntnx: password for the centos user on the dtabase server
-centos_key_file: "dbserverkey"             #ntnx: Private key file for dbserver ssh access
-dbserverPUB_key_file: "dbserverkey.pub"    #ntnx: ssh public key for centos user access
+vm_user: "rocky"                           # EDIT ec2 login: the user to ssh to your ec2 instances
+mysql_password: "mySQL.abcd0"              # EDIT ntnx login: password for your MySQL database, also used for the centos user
+                                           # MUST use a complex password
+mysql_user: "homestead"                    # EDIT ntnx login: password for your MySQL database, also used for the centos user
+mysql_dbname: "homestead"                  # EDIT ntnx login: password for your MySQL database, also used for the centos user
+rocky_password_hash: '$6$...'              # EDIT ntnx: hashed password for the rocky user on the database server
+cluster_name: "myNTNXcluster"              # EDIT ntnx: Your Nutanix cluster as registerd with Prism Central
+subnet_name: "Primary"                     # EDIT ntnx: Network to deploy the database Vm to, on your Nutanix cluster 
+                                           # This subnet HAS to be managed, ie. have a pool of IPs.
+script_path: "cloud-init.sh"               # EDIT ntnx: script used by cloud-init provisioning to customize VM
+cinit_script_path: "user_data.sh"          # ec2:  script used by ec2 provisioning to customize VM
+image_name: "Rocky9.ansible.qcow2"         # EDIT ntnx: Image used to deploy database server - see comments at start to get it
+rocky_vm_user: "rocky"                     # EDIT ntnx: sudo enabled userid for the database server
+rocky_vm_pw: "Nutanix/4u"                  # EDIT ntnx: password for the rocky user on the dtabase server
+                                           # MUST use a complex password
+rocky_key_file: "dbserverkey"              # ntnx: Private key file for dbserver ssh access
+dbserverPUB_key_file: "dbserverkey.pub"    # ntnx: ssh public key for centos user access
 
 #WARNING: dbserverkey and dbserverkey.pub rsa keys will be "force" overwritten in the playbook directory
-#Variable setup by steupVPC.yaml playbook will be appended after here in a #ANSIBLE_MANAGED_BLOCK, example follows
+#Variable setup by setupVPC.yaml playbook will be appended after here in a #ANSIBLE_MANAGED_BLOCK, example follows
 #If you dont wish these playbooks to deploy your VPC then you will need to edit these variables to refect your VPC in order for the
 #main deployment playbook ntnxawsplay.yaml to work:
 # BEGIN ANSIBLE MANAGED BLOCK
