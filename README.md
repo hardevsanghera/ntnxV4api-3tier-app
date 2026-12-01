@@ -56,17 +56,14 @@ On average complete deployment (not including the image upload) for the main ntn
      </ol>
 <h2>Versions</h2>
 <p>Tested and working with:
-<ul>
-     <li>Client Workstation (VM under VirtualBox 6.1.36 r152435 (Qt5.6.3)): Ubuntu 20.04.1 LTS (jammy)</li>
-     <li>AOS: 5.20.1.1</li>
-     <li>Prism Central (PC): pc.2022.6</li>
-     <li>Ansible-core: 2.13.2 (Python 3.10.4)</li>
-     <li>Ansible: 6.2.0</li>
-     <li>Database VM: CentOS Linux Release 7.2009 (core) </li>
-     <li>AWS: aws-cli/2.7.22 Python/3.9.11 Linux/5.15.0-46-generic exe/x86_64.ubuntu.22 </li>
-     <li>Nutanix Ansible Module: nutanix.ncp: 1.4.0</li>
-     <li>Nutanix Database Service (aka Era): 2.4.1 (Optional - but not if you want to demo it!)
-</ul>
+- Client Workstation: Rocky Linux 9.9
+- AOS: 7.6.0.8
+- Prism Central (PC): pc7.6.0.6
+- Ansible-core: 2.14.18 (Python 3.9.25)
+- Ansible: not installed separately
+- Database VM: Rocky 9
+- AWS CLI: aws-cli/2.33.0 Python/3.9.25 Linux/5.14.0-741.28.1.el9_9.x86_64 source/x86_64.rocky.9
+- Nutanix Ansible Module: nutanix.ncp 1.9.0
 <h1>Issues and Observations</h1>
 <ul>
      <li>The ssh tunnels between the webservers and the database server will drop after about 2 hours - beware if demoing, advise setup maybe 45 minutes before needed.</li>
