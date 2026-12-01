@@ -10,16 +10,17 @@ aws_image_ssm_parameter: "/aws/service/marketplace/prod-xyoviokzipekw/latest" #*
 vm_user: "rocky"                           # EDIT ec2 login: the user to ssh to your ec2 instances
 mysql_password: "mySQL.abcd0"              # EDIT ntnx login: password for your MySQL database, also used for the centos user
                                            # MUST use a complex password
-mysql_user: "homestead"                    # EDIT ntnx login: password for your MySQL database, also used for the centos user
-mysql_dbname: "homestead"                  # EDIT ntnx login: password for your MySQL database, also used for the centos user
+mysql_user: "homestead"                    # EDIT database login
+mysql_dbname: "homestead"                  # EDIT database name
 rocky_password_hash: '$6$...'              # EDIT ntnx: hashed password for the rocky user on the database server
-cluster_name: "myNTNXcluster"              # EDIT ntnx: Your Nutanix cluster as registerd with Prism Central
-subnet_name: "Primary"                     # EDIT ntnx: Network to deploy the database Vm to, on your Nutanix cluster 
+                                           # To generate a password has type "openssl passwd -6" at a terminal and follow the prompt
+cluster_name: "myNTNXcluster"              # EDIT ntnx: Your Nutanix cluster name as registerd with Prism Central
+subnet_name: "Primary"                     # EDIT ntnx: Network (Subnet) to deploy the database VM to, on your Nutanix cluster 
                                            # This subnet HAS to be managed, ie. have a pool of IPs.
 script_path: "cloud-init.sh"               # EDIT ntnx: script used by cloud-init provisioning to customize VM
 cinit_script_path: "user_data.sh"          # ec2:  script used by ec2 provisioning to customize VM
-image_name: "Rocky9.ansible.qcow2"         # EDIT ntnx: Image used to deploy database server - see comments at start to get it
-rocky_vm_user: "rocky"                     # EDIT ntnx: sudo enabled userid for the database server
+image_name: "Rocky9.ansible.qcow2"         # EDIT ntnx: Image used to deploy database server - see comments in README to get it
+rocky_vm_user: "rocky"                     # EDIT ntnx: sudo enabled userid for the database server VM
 rocky_vm_pw: "Nutanix/4u"                  # EDIT ntnx: password for the rocky user on the dtabase server
                                            # MUST use a complex password
 rocky_key_file: "dbserverkey"              # ntnx: Private key file for dbserver ssh access
