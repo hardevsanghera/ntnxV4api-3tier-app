@@ -56,8 +56,8 @@
       debug: 
         msg: "{{ ansible_play_name }}  - Did you edit the variables in ./vars/vars.yaml and optionaly ./varsaws/varsaws.yaml to reflect your environment?"  
     
-    - name: (2 of 24) generate SSH key for accessing the database server as user {{ rocky_vm_user }}
-      openssh_keypair:
+    - name: "(2 of 24) generate SSH key for accessing the database server as user {{ rocky_vm_user }}"
+      community.crypto.openssh_keypair:
         path: "./{{ rocky_key_file }}"
         type: rsa
         size: 4096
@@ -129,7 +129,7 @@
     - pause: #Work around for timing issues.
         seconds: 120
 
-    - name: (10 of 24) Change password for user {{ rocky_vm_user }} on dbserver
+    - name: (10 of 24) Change password for user "{{ rocky_vm_user }}" on dbserver
       ansible.builtin.user:
          name: "{{ rocky_vm_user }}"
          state: present
