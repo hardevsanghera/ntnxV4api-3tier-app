@@ -8,13 +8,13 @@
 <h2>Pre-requisites</h2>
 <p>I used a Rocky 9 workstation VM running under VirtualBox.</p>
 <ol>
-     <li>Ansible core 2.13.2</li>
+     <li>Ansible core 2.14.18</li>
      <li>Nutanix Ansible Module: https://github.com/nutanix/nutanix.ansible - great blog walk-thru: https://www.nutanix.dev/2022/08/05/getting-started-with-the-nutanix-ansible-module/</li>
      <li>AWS Account with valid API key and secret key (allowing full admin rights), if you can run the aws cli then you should be good with the permissions you have.  run: "$aws sts get-caller-identity" to test connectivity to your AWS account, your account number should be returned.</li>
      <li>AWS VPC including subnet, key pair (pem file) and inbound security group rules - or the playbook setupVpc.yaml will do it all for you - see the comments in the playbook.</li>
      <li>Nutanix AHV based cluster managed by Prism Central (PC), with admin credentials</li>
-     <li>CentOS 7 AHV disk image, from here: http://download.nutanix.com/Calm/CentOS-7-x86_64-1908.qcow2
- (or you can make your won - should be cloud-init enabled)- the getImageplay.yaml Ansible playbook will fetch the image for you - edit vars/vars.yaml first.  See also the Versions section below.
+     <li>Rocky 9 AHV disk image, from here: https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2
+ (or you can make your own - should be cloud-init enabled)- the getImageplay.yaml Ansible playbook will fetch the image for you - edit vars/vars.yaml first.  See also the Versions section below.
 </ol>
 <h1>How to install and get the webapp working</h1>
 <ol>
@@ -22,8 +22,9 @@
      <li>$git clone [this repo]</li>
      <li>edit vars/vars.yaml to reflect your Prism Central PC and Nutanix Cluster - just the variables marked EDIT</li>
      <li>Optional: edit varsaws/varsaws.yaml to reflect your target AWS VPC - used by setupVpc.yaml playbook which sets up an AWS VPC to deploy into</li>
-     <li>$ ansible-playbook getImageplay.yaml - Or you can use the PC UI to upload the image as CentOS7.qcow2 from the URI above.</li>
-     <li>$ ansible-playbook ntnxawsplay.yaml - deploy the 3-tier Laravel Tasks application into your AWS VPC and Nutanix Cluster</li>
+     <li>$ ansible-playbook getImageplay.yaml - Or you can use the PC UI to upload the image as Rocky9.ansible.qcow2 from the URI above.</li>
+     <li>$ aws configure --profile ntnx-vpc</li>
+     <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook ntnxawsplay.yaml - deploy the 3-tier Laravel Tasks application into your AWS VPC and Nutanix Cluster</li>
 </ol>
 <p>The last task to be run will print out the public IP addresses of the loadbalancer (HAProxy) and the two webservers.  In addition  if an email address is entered and enabled in vars/vars.yaml a completion email is sent out [You must setup the email server to use - I don't deploy one.  In my setup I used Postfix on Ubuntu and Google SNMP servers].  Point your browser to the IP address of the loadbalancer and you will be routed through to the Task Manager webapp.</p>
 For example:
@@ -61,7 +62,7 @@ On average complete deployment (not including the image upload) for the main ntn
   <li>AOS: 7.6.0.8</li>
   <li>Prism Central (PC): pc7.6.0.6</li>
   <li>Ansible-core: 2.14.18 (Python 3.9.25)</li>
-  <li>nsible: not installed separately</li>
+  <li>Ansible: not installed separately</li>
   <li>Database VM: Rocky 9</li>
   <li>AWS CLI: aws-cli/2.33.0 Python/3.9.25 Linux/5.14.0-741.28.1.el9_9.x86_64 source/x86_64.rocky.9</li>
   <li>Nutanix Ansible Module: nutanix.ncp 1.9.0</li>
