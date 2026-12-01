@@ -6,15 +6,14 @@
 #aka Self Service.  I tried to reuse scripts from that deployment where possible - this means 
 #that not every task is performed "the ansible way", nor are these best practices for ansible  or
 #deploying apps on-prem+aws.
-#However, you do end up with an app, called Task Manager, with a MySQL database that is compatible with
-#Nutanix Era (aka Database Service) - since the front end is in aws the application can be acccessed via the loadbalancer 
+#However, you do end up with an app, called Task Manager, with a MySQL database - since the front end is in aws the application can be acccessed via the loadbalancer 
 #public IP from any device with a browser from anywhere.
 #
 #NB: The middle layer communicates with the back-end via an SSH tunnel, this tunnel will drop after about 2 hours, BEWARE when doing
 #eg. a demo, suggest setting up an hour or so before.
 #
-#You will need an image called "CentOS7.qcow2"  in Prism Central (yes, with the suffix) which you can get at:
-#http://download.nutanix.com/Calm/CentOS-7-x86_64-1908.qcow2
+#You will need an image called "Rocky9.ansible.qcow2" in Prism Central (yes, with the suffix) which you can get at:
+#https://dl.rockylinux.org/pub/rocky/9/images/x86_64/Rocky-9-GenericCloud-Base.latest.x86_64.qcow2
 #Pull the image into your Prism Central via the UI or use getimageplay.yaml,
 #it will pull the image into your Prism Central - edit that play before using it.
 #The subnet in your Nutanix CLuster HAS to be managed - ie. defined with a pool of IPs.
@@ -28,7 +27,7 @@
 #WARNING: dbserverkey and dbserverkey.pub rsa files/keys will be "force" overwritten in the playbook directory
 #There are PAUSE tasks in the playbook - they are "long enough" but you might need to extend them to 
 #avoid "failed to connect to host via ssh" errors.
-#hardev@nutanix.com Aug'22
+#hardev@nutanix.com NOV '26
 - name: Deploy Laravel Tasks Application to Nutanix and AWS
   hosts: localhost
   gather_facts: False
@@ -57,7 +56,7 @@
       debug: 
         msg: "{{ ansible_play_name }}  - Did you edit the variables in ./vars/vars.yaml and optionaly ./varsaws/varsaws.yaml to reflect your environment?"  
     
-    - name: (2 of 24) generate SSH key for accessing the database server as user centos
+    - name: (2 of 24) generate SSH key for accessing the database server as user {{ rocky_vm_user }}
       openssh_keypair:
         path: "./{{ rocky_key_file }}"
         type: rsa
@@ -130,7 +129,7 @@
     - pause: #Work around for timing issues.
         seconds: 120
 
-    - name: (10 of 24) Change password for user centos on dbserver
+    - name: (10 of 24) Change password for user {{ rocky_vm_user }} on dbserver
       ansible.builtin.user:
          name: "{{ rocky_vm_user }}"
          state: present
@@ -258,4 +257,3 @@
         body: "HAProxy/loadbalancer Public ip:   {{ haproxyvmip }} \n\nWebserver 1 of 2 Public ip:       {{ webservervmip }}\nWebserver 2 of 2 Public ip:       {{ webservervmip2 }}\n\nTasks Application is available at:\n    http://{{ haproxyvmip }}"
       when: email is defined
       delegate_to: "localhost"
-
