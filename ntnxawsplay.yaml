@@ -173,15 +173,15 @@
 
     - name: (13 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[0].instance_id) | first).public_ip_address }}"
+        webservervmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[0].instance_id) | first).network_interfaces[0].association.public_ip }}"
 
     - name: (14 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip2: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[1].instance_id) | first).public_ip_address }}"
+        webservervmip2: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[1].instance_id) | first).network_interfaces[0].association.public_ip }}"
 
     - name: (15 of 24) set variable webserver as vm's public ip
       set_fact:
-        haproxyvmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[2].instance_id) | first).public_ip_address }}"
+        haproxyvmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[2].instance_id) | first).network_interfaces[0].association.public_ip }}"
 
     - name: (16 of 24) name the webserver [1 of 2] 
       amazon.aws.ec2_tag:
