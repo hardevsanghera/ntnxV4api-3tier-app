@@ -167,15 +167,15 @@
 
     - name: (13 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip: "{{ result.instances[0].network_interfaces[0].association.public_ip }}"
+        webservervmip: "{{ result.instances[0].public_ip_address }}"
 
     - name: (14 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip2: "{{ result.instances[1].network_interfaces[0].association.public_ip }}"
+        webservervmip2: "{{ result.instances[1].public_ip_address }}"
 
     - name: (15 of 24) set variable webserver as vm's public ip
       set_fact:
-        haproxyvmip: "{{ result.instances[2].network_interfaces[0].association.public_ip }}"
+        haproxyvmip: "{{ result.instances[2].public_ip_address }}"
 
     - name: (16 of 24) name the webserver [1 of 2] 
       amazon.aws.ec2_tag:
