@@ -234,14 +234,7 @@
       - "{{ loopdata.web1 }}"
       - "{{ loopdata.web2 }}"
 
-    - name: (23 of 24) WebServer - Install/Setup Webserver - customize the app web page x2
-      ansible.builtin.script: "./customizePHP.sh {{ item.index }}"
-      delegate_to: "{{ item.server }}"
-      with_items:
-      - "{{ loopdata.web1 }}"
-      - "{{ loopdata.web2 }}"
-
-    - name: (24 of 24) Set Output message for completion
+    - name: (23 of 23) Set Output message for completion
       ansible.builtin.set_fact: 
         final_msg: | 
           {{'"'}}HAProxy/loadbalancer IP:  {{haproxyvmip}} Webserver1of2 IP: {{webservervmip}} Webserver2of2 IP:  {{webservervmip2}} Open a web browser at the HAProxy IP Address to get to the Tasks application.{{'"'}}
