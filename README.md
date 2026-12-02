@@ -27,6 +27,7 @@
      <li>Optional: edit varsaws/varsaws.yaml to reflect your target AWS VPC - used by setupVpc.yaml playbook which sets up an AWS VPC to deploy into</li>
      <li>$ ansible-playbook getImageplay.yaml - Or you can use the PC UI to upload the image as Rocky9.ansible.qcow2 from the URI above.</li>
      <li>$ aws configure --profile ntnx-vpc # Enter, at least, your "AWS Access Key ID" and "AWS Secret Access Key"</li>
+     <li>AWS_PROFILE=ntnx-vpc aws ec2 delete-key-pair --key-name NTNXkp --region us-west-2 </li>
      <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook setupVpc.yaml - deply the AWS VPC parts
      <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook ntnxawsplay.yaml - deploy the 3-tier Laravel Tasks application into your AWS VPC and Nutanix Cluster</li>
 </ol>
