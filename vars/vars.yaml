@@ -7,7 +7,7 @@ nutanix_password: "password"               # EDIT Prism Central password
 aws_region: "us-west-2"                    # EDIT ec2 instance parameter
 aws_instance_type: "t2.medium"             # EDIT ec2 instance parameter
 aws_image_ssm_parameter: "/aws/service/marketplace/prod-xyoviokzipekw/latest" #*** You will need to subscribe to the image in the AWS marketplace for this to work, it's free but you will have to subscribe ***
-vm_user: "rocky"                           # EDIT ec2 login: the user to ssh to your ec2 instances
+vm_user: "webadmin"                           # EDIT ec2 login: the user to ssh to your ec2 instances
 mysql_password: "mySQL.abcd0"              # EDIT ntnx login: password for your MySQL database, also used for the centos user
                                            # MUST use a complex password
 mysql_user: "homestead"                    # EDIT database login
