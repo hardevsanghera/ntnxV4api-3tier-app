@@ -165,17 +165,23 @@
     - pause: #Work around for timing issues.
         seconds: 60
 
+    - name: Fetch details for the newly provisioned EC2 instances
+      amazon.aws.ec2_instance_info:
+        region: "{{ aws_region }}"
+        instance_ids: "{{ result.instance_ids }}"
+      register: instance_details
+
     - name: (13 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip: "{{ result.instances[0].public_ip_address }}"
+        webservervmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[0].instance_id) | first).public_ip_address }}"
 
     - name: (14 of 24) set variable webserver as vm's public ip
       set_fact:
-        webservervmip2: "{{ result.instances[1].public_ip_address }}"
+        webservervmip2: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[1].instance_id) | first).public_ip_address }}"
 
     - name: (15 of 24) set variable webserver as vm's public ip
       set_fact:
-        haproxyvmip: "{{ result.instances[2].public_ip_address }}"
+        haproxyvmip: "{{ (instance_details.instances | selectattr('instance_id', 'equalto', result.instances[2].instance_id) | first).public_ip_address }}"
 
     - name: (16 of 24) name the webserver [1 of 2] 
       amazon.aws.ec2_tag:
