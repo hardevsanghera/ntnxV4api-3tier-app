@@ -212,7 +212,7 @@
         hostname: "{{ item }}"
         groups: threetiervms
         ansible_ssh_user: "{{ vm_user }}"
-        ansible_ssh_private_key_file: "keys/{{ aws_key_file }}.pem"  #**Here we HAVE to have the .pem suffix
+        ansible_password: "{{ mysql_password }}"
         ansible_ssh_common_args: "-o StrictHostKeyChecking=no -o ConnectTimeout=60"
       with_items:
       - "{{ haproxyvmip }}"
