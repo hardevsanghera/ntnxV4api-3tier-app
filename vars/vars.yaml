@@ -7,7 +7,7 @@ nutanix_password: "password"               # EDIT Prism Central password
 aws_region: "us-west-2"                    # EDIT ec2 instance parameter
 aws_instance_type: "t2.medium"             # EDIT ec2 instance parameter
 aws_image_ssm_parameter: "/aws/service/marketplace/prod-xyoviokzipekw/latest" #*** You will need to subscribe to the image in the AWS marketplace for this to work, it's free but you will have to subscribe ***
-vm_user: "webadmin"                           # EDIT ec2 login: the user to ssh to your ec2 instances
+vm_user: "webadmin"                        # EDIT ec2 login: the user to ssh to your ec2 instances
 mysql_password: "mySQL.abcd0"              # EDIT ntnx login: password for your MySQL database, also used for the centos user
                                            # MUST use a complex password
 mysql_user: "homestead"                    # EDIT database login
@@ -20,7 +20,7 @@ subnet_name: "Primary"                     # EDIT ntnx: Network (Subnet) to depl
 script_path: "cloud-init.sh"               # EDIT ntnx: script used by cloud-init provisioning to customize VM
 cinit_script_path: "user_data.sh"          # ec2:  script used by ec2 provisioning to customize VM
 image_name: "Rocky9.ansible.qcow2"         # EDIT ntnx: Image used to deploy database server - see comments in README to get it
-rocky_vm_user: "rocky"                     # EDIT ntnx: sudo enabled userid for the database server VM
+rocky_vm_user: "rockyadmin"                # EDIT ntnx: sudo enabled userid for the database server VM
 rocky_vm_pw: "Nutanix/4u"                  # EDIT ntnx: password for the rocky user on the dtabase server
                                            # MUST use a complex password
 rocky_key_file: "dbserverkey"              # ntnx: Private key file for dbserver ssh access
