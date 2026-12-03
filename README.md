@@ -18,16 +18,15 @@
  (or you can make your own - should be cloud-init enabled)- the getImageplay.yaml Ansible playbook will fetch the image for you - edit vars/vars.yaml first.  See also the Versions section below.
 </ol>
 <h1>How to install and get the webapp working</h1>
+This repo: https://github.com/hardevsanghera/createRocky9XrdpAhvVm.git will build a Rocky 9 workstation VM with all required software/packages to successfully run these ansible playbooks / scripts.
 <ol>
      <li>verify pre-reqs above</li>
      <li>$git clone [this repo]</li>
-     <li>$ ansible-galaxy collection install community.crypto:2.14.0</li>
-     <li>$ ansible-galaxy collection install community.general:8.6.0</li>
      <li>edit vars/vars.yaml to reflect your Prism Central PC and Nutanix Cluster - just the variables marked EDIT</li>
      <li>Optional: edit varsaws/varsaws.yaml to reflect your target AWS VPC - used by setupVpc.yaml playbook which sets up an AWS VPC to deploy into</li>
      <li>$ ansible-playbook getImageplay.yaml - Or you can use the PC UI to upload the image as Rocky9.ansible.qcow2 from the URI above.</li>
      <li>$ aws configure --profile ntnx-vpc # Enter, at least, your "AWS Access Key ID" and "AWS Secret Access Key"</li>
-     <li>AWS_PROFILE=ntnx-vpc aws ec2 delete-key-pair --key-name NTNXkp --region us-west-2 </li>
+     <li>$ AWS_PROFILE=ntnx-vpc aws ec2 delete-key-pair --key-name NTNXkp --region us-west-2 </li>
      <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook setupVpc.yaml - deply the AWS VPC parts
      <li>$ AWS_PROFILE=ntnx-vpc ansible-playbook ntnxawsplay.yaml - deploy the 3-tier Laravel Tasks application into your AWS VPC and Nutanix Cluster</li>
 </ol>
@@ -40,7 +39,7 @@ ok: [localhost] => {
 }
 </code>
 <h1>Timings</h1>
-On average complete deployment (not including the image upload) for the main ntnxawsplay.yaml (ie. the whole 3-tier application and components) takes about 20-30 minutes - sometimes longer.  This is because the VMs have to install packages and updates as well as perform the installtion and customization of the application.
+On average complete deployment (not including the image upload) for the main ntnxawsplay.yaml (ie. the whole 3-tier application and components) takes about 20-30 minutes.  This is because the VMs have to install packages and updates as well as perform the installtion and customization of the application.
 <h2>Demo Flow</h2>
 <p>Try it out a few times to get used to the timings - things can take 20-30 minutes to deploy plus timing for database clones if you move on to a Nutanix Database Service (aka Era) demo.  Best have things pre-deployed and show how additional deployments are done.
 <ul>
@@ -55,8 +54,8 @@ On average complete deployment (not including the image upload) for the main ntn
 <h2>Tear Down/Delete</h2>
 <p>No Delete logic is implemented, you will need to manually (via UI) delete:
      <ol>
-          <li>AWS instances (x3) in your VPC</li>
-          <li>AWS VPC (which will delete the subnets, security group, route and IGW</li>
+          <li>AWS instances (x3) in your VPC ** IF YOU DO NOT STOP/TERMINATE THESE YOU WILL ACRUE CHARGES **</li>
+          <li>AWS VPC (figure out the correct order to delete the subnets, security group, route table, IGW, other</li>
           <li>AWS EC2 key pair</li>
           <li>Nutanix AHV database server VM</li>
      </ol>
